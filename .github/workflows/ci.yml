@@ -28,7 +28,7 @@ jobs:
       - name: Check formatting (pyink)
         run: pyink --check --diff .
       - name: Lint (pylint, Google pylintrc)
-        run: pylint bboy_pose predict.py tests
+        run: pylint bboy_pose predict.py extract_landmarks.py tests
       - name: Cache pose model
         uses: actions/cache@v4
         with:

@@ -22,6 +22,11 @@ POSE_CONNECTIONS: tuple[tuple[int, int], ...] = tuple(
     (c.start, c.end) for c in vision.PoseLandmarksConnections.POSE_LANDMARKS
 )
 NUM_LANDMARKS = 33
+# Lowercase landmark names indexed by landmark id, e.g. LANDMARK_NAMES[0] is
+# "nose".
+LANDMARK_NAMES: tuple[str, ...] = tuple(
+    lm.name.lower() for lm in sorted(vision.PoseLandmark, key=lambda m: m.value)
+)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -72,23 +77,29 @@ def create_landmarker(
     model_path: str | pathlib.Path,
     num_poses: int = 1,
     min_detection_confidence: float = 0.5,
+    video: bool = False,
 ) -> vision.PoseLandmarker:
-    """Creates a Pose Landmarker for single images.
+    """Creates a Pose Landmarker.
 
     Args:
         model_path: Path to a Pose Landmarker `.task` model file.
         num_poses: Maximum number of people to detect per image.
         min_detection_confidence: Minimum score for a person detection.
+        video: If true, the landmarker runs in VIDEO mode: it tracks people
+            from frame to frame instead of detecting them from scratch, and
+            each call needs a strictly increasing timestamp.
 
     Returns:
-        A landmarker in IMAGE mode. Use it as a context manager or call
-        `close()` when done.
+        A landmarker in IMAGE or VIDEO mode. Use it as a context manager or
+        call `close()` when done.
     """
     options = vision.PoseLandmarkerOptions(
         base_options=base_options_lib.BaseOptions(
             model_asset_path=str(model_path)
         ),
-        running_mode=vision.RunningMode.IMAGE,
+        running_mode=(
+            vision.RunningMode.VIDEO if video else vision.RunningMode.IMAGE
+        ),
         num_poses=num_poses,
         min_pose_detection_confidence=min_detection_confidence,
     )
@@ -96,13 +107,17 @@ def create_landmarker(
 
 
 def detect_poses(
-    image_bgr: np.ndarray, landmarker: vision.PoseLandmarker
+    image_bgr: np.ndarray,
+    landmarker: vision.PoseLandmarker,
+    timestamp_ms: int | None = None,
 ) -> list[Pose]:
-    """Detects body poses in one image.
+    """Detects body poses in one image or video frame.
 
     Args:
         image_bgr: BGR image array of shape (height, width, 3).
         landmarker: A landmarker from `create_landmarker`.
+        timestamp_ms: Frame time in milliseconds. Required if and only if
+            the landmarker was created with `video=True`.
 
     Returns:
         One list of 33 landmarks per detected person; empty if nobody was
@@ -110,7 +125,10 @@ def detect_poses(
     """
     image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
     mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=image_rgb)
-    result = landmarker.detect(mp_image)
+    if timestamp_ms is None:
+        result = landmarker.detect(mp_image)
+    else:
+        result = landmarker.detect_for_video(mp_image, timestamp_ms)
     return [
         [
             Landmark(

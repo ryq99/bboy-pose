@@ -1,6 +1,5 @@
 """Tests for bboy_pose.pose."""
 
-import os
 import pathlib
 
 import numpy as np
@@ -61,12 +60,21 @@ def test_ensure_model_downloads_missing_file(tmp_path, monkeypatch):
 
 
 @pytest.mark.integration
-def test_detect_poses_on_blank_image_finds_nobody():
-    model_path = pathlib.Path(
-        os.environ.get("BBOY_POSE_MODEL", str(pose.DEFAULT_MODEL_PATH))
-    )
-    if not model_path.exists():
-        pytest.skip(f"Model not found at {model_path}.")
+def test_detect_poses_on_blank_image_finds_nobody(model_path):
     image = np.zeros((256, 256, 3), dtype=np.uint8)
     with pose.create_landmarker(model_path) as landmarker:
         assert not pose.detect_poses(image, landmarker)
+
+
+@pytest.mark.integration
+def test_detect_poses_in_video_mode_needs_timestamps(model_path):
+    image = np.zeros((256, 256, 3), dtype=np.uint8)
+    with pose.create_landmarker(model_path, video=True) as landmarker:
+        assert not pose.detect_poses(image, landmarker, timestamp_ms=0)
+        assert not pose.detect_poses(image, landmarker, timestamp_ms=33)
+
+
+def test_landmark_names_match_mediapipe_order():
+    assert len(pose.LANDMARK_NAMES) == pose.NUM_LANDMARKS
+    assert pose.LANDMARK_NAMES[0] == "nose"
+    assert pose.LANDMARK_NAMES[23] == "left_hip"
