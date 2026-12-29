@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install system libraries for MediaPipe
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgles2
+      - name: Install Python dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Check formatting (pyink)
+        run: pyink --check --diff .
+      - name: Lint (pylint, Google pylintrc)
+        run: pylint bboy_pose predict.py tests
+      - name: Cache pose model
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: pose-landmarker-full-v1
+      - name: Download pose model
+        run: python -c "from bboy_pose import pose; pose.ensure_model()"
+      - name: Test
+        run: pytest -v
