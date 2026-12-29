@@ -1,69 +1,89 @@
-import numpy as np
-import mediapipe as mp
-from src.bpose_utils import *
+"""Detects poses in images and saves annotated copies.
+
+Example:
+
+    python predict.py data/inputs/airbaby-roxrite.png --output_dir data/outputs
+"""
+
+import argparse
+import pathlib
+from collections.abc import Sequence
+
+import cv2
+
+from bboy_pose import image_utils
+from bboy_pose import pose
 
 
-img_fpaths = ["data/inputs/airbaby-roxrite.png"]
-desired_width = 960
-desired_height = 960
-landmark_line_thinkness = 3 # default = 2
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    """Parses command-line arguments.
 
-# Read Images
-images = {f.split('/')[-1].split('.')[0]: cv2.imread(f) for f in img_fpaths}
-print(images)
+    Args:
+        argv: Arguments without the program name; defaults to `sys.argv`.
 
-# Preview Images
-#for n, img in images.items():
-#    print(f"Image Name: {n}")   
-#    resize_and_show(img, desired_width=desired_width, desired_height=desired_height)
+    Returns:
+        The parsed arguments.
+    """
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "images", nargs="+", type=pathlib.Path, help="Input image paths."
+    )
+    parser.add_argument(
+        "--output_dir",
+        type=pathlib.Path,
+        default=pathlib.Path("data/outputs"),
+        help="Directory for annotated images.",
+    )
+    parser.add_argument(
+        "--model_path",
+        type=pathlib.Path,
+        default=pose.DEFAULT_MODEL_PATH,
+        help="Pose Landmarker model; downloaded here if missing.",
+    )
+    parser.add_argument("--max_width", type=int, default=960)
+    parser.add_argument("--max_height", type=int, default=960)
+    parser.add_argument("--line_thickness", type=int, default=3)
+    parser.add_argument("--min_detection_confidence", type=float, default=0.5)
+    parser.add_argument(
+        "--show", action="store_true", help="Display each annotated image."
+    )
+    return parser.parse_args(argv)
 
-# Init MediaPipe Pose 
-mp_pose = mp.solutions.pose
-mp_drawing = mp.solutions.drawing_utils
-mp_drawing_styles = mp.solutions.drawing_styles
-mp_drawing_styles._THICKNESS_POSE_LANDMARKS = landmark_line_thinkness
 
-with mp_pose.Pose(
-	static_image_mode=True, 
-	min_detection_confidence=0.5, 
-	model_complexity=1,
-	) as pose:
-	for n, img in images.items():
-		results = pose.process(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+def output_path(
+    image_path: pathlib.Path, output_dir: pathlib.Path
+) -> pathlib.Path:
+    """Returns where the annotated copy of an image is written."""
+    return output_dir / f"{image_path.stem}.png"
 
-		# Print Nose Landmark
-		#image_hight, image_width, _ = img.shape
-		#if not results.pose_landmarks:
-		#   continue
-		#print(
-		#   f'Nose coordinates: ('
-		#   f'{results.pose_landmarks.landmark[mp_pose.PoseLandmark.NOSE].x * image_width}, '
-		#   f'{results.pose_landmarks.landmark[mp_pose.PoseLandmark.NOSE].y * image_hight})'
-		# )
 
-		# Draw Pose Landmarks
-		print(f'Pose landmarks of {n}:')
-		annotated_image = img.copy()
-		# Args:
-		#     image: A three channel BGR image represented as numpy ndarray.
-		#     landmark_list: A normalized landmark list proto message to be annotated on
-		#     the image.
-		#     connections: A list of landmark index tuples that specifies how landmarks to
-		#     be connected in the drawing.
-		#     landmark_drawing_spec: Either a DrawingSpec object or a mapping from hand
-		#     landmarks to the DrawingSpecs that specifies the landmarks' drawing
-		#     settings such as color, line thickness, and circle radius. If this
-		#     argument is explicitly set to None, no landmarks will be drawn.
-		#     connection_drawing_spec: Either a DrawingSpec object or a mapping from hand
-		#     connections to the DrawingSpecs that specifies the connections' drawing
-		#     settings such as color and line thickness. If this argument is explicitly
-		#     set to None, no landmark connections will be drawn.
-		mp_drawing.draw_landmarks(
-			image=annotated_image, 
-			landmark_list=results.pose_landmarks, 
-			connections=mp_pose.POSE_CONNECTIONS, 
-			landmark_drawing_spec=mp_drawing_styles.get_default_pose_landmarks_style()
-			)
-		
-		# Save Landmarks Image
-		cv2.imwrite(f"data/outputs/{n}.png", resize_and_show(annotated_image, desired_width=desired_width, desired_height=desired_height))
+def main(argv: Sequence[str] | None = None) -> None:
+    """Runs pose detection on every input image.
+
+    Args:
+        argv: Arguments without the program name; defaults to `sys.argv`.
+    """
+    args = parse_args(argv)
+    model_path = pose.ensure_model(args.model_path)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    with pose.create_landmarker(
+        model_path, min_detection_confidence=args.min_detection_confidence
+    ) as landmarker:
+        for image_path in args.images:
+            image = image_utils.read_image(image_path)
+            poses = pose.detect_poses(image, landmarker)
+            annotated = pose.draw_poses(
+                image, poses, line_thickness=args.line_thickness
+            )
+            annotated = image_utils.resize_to_fit(
+                annotated, args.max_width, args.max_height
+            )
+            out_path = output_path(image_path, args.output_dir)
+            cv2.imwrite(str(out_path), annotated)
+            print(f"{image_path}: {len(poses)} pose(s) -> {out_path}")
+            if args.show:
+                image_utils.show_image(annotated)
+
+
+if __name__ == "__main__":
+    main()
