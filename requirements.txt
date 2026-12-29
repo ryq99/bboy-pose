@@ -4,6 +4,8 @@ mediapipe>=0.10.21,<0.11
 numpy>=1.26,<3
 opencv-contrib-python>=4.8,<5
 matplotlib>=3.7,<4
+pandas>=2.0,<3
+pyarrow>=14
 
 # Used by the Dockerfile's notebook image. Moves to dev dependencies when the
 # Dockerfile is updated (backlog item I5).
