@@ -4,6 +4,19 @@
 *   **Owner:** Ray (@ryq99)
 *   **Last updated:** 2026-12-29
 
+## Quickstart
+
+Requires Python 3.10 to 3.12. On Linux, MediaPipe also needs `libegl1` and
+`libgles2`.
+
+```shell
+pip install -r requirements-dev.txt
+python predict.py path/to/image.png --output_dir data/outputs
+pyink --check . && pylint bboy_pose predict.py tests && pytest
+```
+
+The first run downloads the MediaPipe Pose Landmarker model to `models/`.
+
 ## Objective
 
 Turn video of breaking (breakdance) into structured, per-frame body pose data,
@@ -28,7 +41,7 @@ assumptions:
 *   **No labeled data.** There is no public breaking pose dataset with move
     labels, so evaluation needs a small, purpose-built labeled set.
 
-The current code runs MediaPipe Pose on one hardcoded image and saves an
+The project started as MediaPipe Pose on one hardcoded image that saved an
 annotated copy. Everything below builds from that.
 
 ## Goals
@@ -177,10 +190,10 @@ Priority: P0 now, P1 next, P2 later. Status: Open, In review, Done, Blocked.
 
 | ID | Type | Item | Priority | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| I1 | Improvement | Repo hygiene: `.gitignore`, drop `.DS_Store` and `__pycache__`, pinned requirements incl. OpenCV | P0 | In review | M0 |
-| I2 | Improvement | Google style tooling (pylint, pyink) and refactor `predict.py` and utils with types, docstrings and a CLI | P0 | In review | M0 |
-| I3 | Improvement | `pytest` suite and GitHub Actions lint + test workflow | P0 | In review | M0 |
-| I4 | Improvement | Migrate from removed `mp.solutions.pose` to the MediaPipe Tasks Pose Landmarker | P0 | In review | M0; legacy API is gone in current MediaPipe releases |
+| I1 | Improvement | Repo hygiene: `.gitignore`, drop `.DS_Store` and `__pycache__`, pinned requirements incl. OpenCV | P0 | In review | M0; PR #2 |
+| I2 | Improvement | Google style tooling (pylint, pyink) and refactor `predict.py` and utils with types, docstrings and a CLI | P0 | In review | M0; PR #2 |
+| I3 | Improvement | `pytest` suite and GitHub Actions lint + test workflow | P0 | In review | M0; PR #2 |
+| I4 | Improvement | Migrate from removed `mp.solutions.pose` to the MediaPipe Tasks Pose Landmarker | P0 | In review | M0; PR #2; legacy API is gone in current MediaPipe releases |
 | F1 | Feature | Video ingest and per-frame landmark table (Parquet, schema version) | P0 | Open | M1; unblocks every question |
 | F2 | Feature | Annotated video output | P1 | Open | M1 |
 | F3 | Feature | Temporal smoothing and gap filling (One Euro filter) | P1 | Open | M1 |
