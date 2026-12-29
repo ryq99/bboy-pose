@@ -2,7 +2,7 @@
 
 *   **Status:** Draft, living document
 *   **Owner:** Ray (@ryq99)
-*   **Last updated:** 2026-12-29
+*   **Last updated:** 2026-12-29 (daily run)
 
 ## Quickstart
 
@@ -77,6 +77,7 @@ it is called answered.
 | Q4 | How clean is the execution? | Leg extension, knee/hip angles, left/right symmetry | Angle error vs. reference; symmetry index |
 | Q5 | How close is my move to a reference dancer? | Joint-angle sequences aligned with dynamic time warping | DTW distance; per-joint deviation |
 | Q6 | Do hits land on the beat? | Velocity peaks vs. audio beat times | Mean offset (ms) of hits to nearest beat |
+| Q8 | Which body parts support the dancer right now? | Lowest landmarks with near-zero velocity and floor contact | Accuracy vs. labeled support points per frame |
 | Q7 | What does a battle round look like? | Move segments, variety, difficulty, transitions | Exploratory; define after Q1 to Q3 work |
 
 ## Overview
@@ -194,7 +195,7 @@ Priority: P0 now, P1 next, P2 later. Status: Open, In review, Done, Blocked.
 | I2 | Improvement | Google style tooling (pylint, pyink) and refactor `predict.py` and utils with types, docstrings and a CLI | P0 | In review | M0; PR #2 |
 | I3 | Improvement | `pytest` suite and GitHub Actions lint + test workflow | P0 | In review | M0; PR #2 |
 | I4 | Improvement | Migrate from removed `mp.solutions.pose` to the MediaPipe Tasks Pose Landmarker | P0 | In review | M0; PR #2; legacy API is gone in current MediaPipe releases |
-| F1 | Feature | Video ingest and per-frame landmark table (Parquet, schema version) | P0 | Open | M1; unblocks every question |
+| F1 | Feature | Video ingest and per-frame landmark table (Parquet, schema version) | P0 | In review | M1; PR #3; unblocks every question |
 | F2 | Feature | Annotated video output | P1 | Open | M1 |
 | F3 | Feature | Temporal smoothing and gap filling (One Euro filter) | P1 | Open | M1 |
 | F4 | Feature | Feature module: joint angles, velocities, center of mass, torso angle | P1 | Open | M1; inputs for Q1 to Q5 |
@@ -202,6 +203,7 @@ Priority: P0 now, P1 next, P2 later. Status: Open, In review, Done, Blocked.
 | F6 | Feature | Rotation test-time augmentation for inverted poses | P1 | Open | M2; compare against VIDEO-mode tracking |
 | Q1 | Question | Freeze detector and stability score | P1 | Open | M3; needs F3, F4 |
 | Q2 | Question | Rotation counter and speed for power moves | P1 | Open | M3; needs F3, F4 |
+| Q8 | Question | Which body parts support the dancer at each moment (hands, head, shoulders, back, feet)? | P1 | Open | M3; needs F4; a shared signal for Q1, Q2 and Q3 |
 | F7 | Feature | Pose backend interface plus RTMPose adapter for benchmarking | P2 | Open | M2 |
 | I5 | Improvement | Update Dockerfile: supported Python and Debian base, no notebook as default command | P2 | Open | Buster is end of life |
 | Q3 | Question | Move category classifier | P2 | Open | M4; needs labels |
