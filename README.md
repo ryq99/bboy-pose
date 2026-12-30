@@ -2,7 +2,7 @@
 
 *   **Status:** Draft, living document
 *   **Owner:** Ray (@ryq99)
-*   **Last updated:** 2026-12-29 (daily run)
+*   **Last updated:** 2026-12-30 (daily run)
 
 ## Quickstart
 
@@ -196,9 +196,9 @@ Priority: P0 now, P1 next, P2 later. Status: Open, In review, Done, Blocked.
 | I3 | Improvement | `pytest` suite and GitHub Actions lint + test workflow | P0 | In review | M0; PR #2 |
 | I4 | Improvement | Migrate from removed `mp.solutions.pose` to the MediaPipe Tasks Pose Landmarker | P0 | In review | M0; PR #2; legacy API is gone in current MediaPipe releases |
 | F1 | Feature | Video ingest and per-frame landmark table (Parquet, schema version) | P0 | In review | M1; PR #3; unblocks every question |
-| F2 | Feature | Annotated video output | P1 | Open | M1 |
-| F3 | Feature | Temporal smoothing and gap filling (One Euro filter) | P1 | Open | M1 |
-| F4 | Feature | Feature module: joint angles, velocities, center of mass, torso angle | P1 | Open | M1; inputs for Q1 to Q5 |
+| F2 | Feature | Annotated video output | P1 | Open | M1; for eyeballing results, after F3 |
+| F3 | Feature | Temporal smoothing and gap filling (One Euro filter) | P0 | Open | M1; next up; needs #3 and #4 |
+| F4 | Feature | Feature module: joint angles, velocities, center of mass, torso angle | P1 | In review | M1; PR #4; inputs for Q1 to Q5 |
 | F5 | Feature | Labeled eval set and PCK / detection-rate metrics by pose category | P1 | Open | M2; needs labeled clips from Ray |
 | F6 | Feature | Rotation test-time augmentation for inverted poses | P1 | Open | M2; compare against VIDEO-mode tracking |
 | Q1 | Question | Freeze detector and stability score | P1 | Open | M3; needs F3, F4 |
@@ -206,6 +206,7 @@ Priority: P0 now, P1 next, P2 later. Status: Open, In review, Done, Blocked.
 | Q8 | Question | Which body parts support the dancer at each moment (hands, head, shoulders, back, feet)? | P1 | Open | M3; needs F4; a shared signal for Q1, Q2 and Q3 |
 | F7 | Feature | Pose backend interface plus RTMPose adapter for benchmarking | P2 | Open | M2 |
 | I5 | Improvement | Update Dockerfile: supported Python and Debian base, no notebook as default command | P2 | Open | Buster is end of life |
+| I6 | Improvement | Bridge the landmark table to feature arrays (pivot to frames x 33 x D in pixels) | P1 | Open | Joins F1 and F4 once both merge |
 | Q3 | Question | Move category classifier | P2 | Open | M4; needs labels |
 | Q4 | Question | Execution cleanliness: extension and symmetry | P2 | Open | M4 |
 | Q5 | Question | Reference comparison with DTW | P2 | Open | M4 |
