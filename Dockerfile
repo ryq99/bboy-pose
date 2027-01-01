@@ -1,28 +1,38 @@
-FROM python:3.9-slim-buster 
+# Runtime image for bboy-pose.
+#
+# Build:
+#   docker build -t bboy-pose .
+# Annotate images in ./data/inputs (the model downloads to ./models once):
+#   docker run --rm -v "$PWD/data:/app/data" -v "$PWD/models:/app/models" \
+#       bboy-pose python predict.py data/inputs/example.png
+# Notebook server (set your own token):
+#   docker run --rm -p 8888:8888 -v "$PWD:/app" bboy-pose \
+#       jupyter lab --ip=0.0.0.0 --no-browser --allow-root \
+#       --IdentityProvider.token="$JUPYTER_TOKEN"
 
-RUN apt-get update && apt-get install -y \
-    curl \
-    gcc \
-    bash \
-    wget \
-    gnupg \
-    libgl1-mesa-glx \
-    libgconf-2-4 \
-    libfontconfig 
+FROM python:3.11-slim-bookworm
 
-EXPOSE 8888
+# MediaPipe Tasks needs EGL/GLES even on CPU; OpenCV needs libglib and libGL.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libegl1 \
+        libgl1 \
+        libgles2 \
+        libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
 
 WORKDIR /app
 
-RUN pip install -U pip
-COPY requirements.txt requirements.txt
+COPY requirements.txt .
+RUN pip install --upgrade pip && pip install -r requirements.txt
 
-RUN pip install -r requirements.txt 
+COPY bboy_pose/ bboy_pose/
+COPY predict.py .
 
-#CMD ["python"]
-#CMD ["jupyter", "notebook", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root", "--NotebookApp.token='ryang2'"]
-CMD ["jupyter", "notebook"]
+EXPOSE 8888
 
-# docker build --platform linux/X86_64 ds_scrape .
-# docker run -it -v "/Users/ruichenyang/projects/bboy_pose:/app" bpose bash 
-# docker run -p 8888:8888 -v "/Users/ruichenyang/projects/bboy_pose:/app" -it bpose bash
+CMD ["python", "predict.py", "--help"]
