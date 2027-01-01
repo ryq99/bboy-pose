@@ -38,3 +38,18 @@ jobs:
         run: python -c "from bboy_pose import pose; pose.ensure_model()"
       - name: Test
         run: pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t bboy-pose .
+      - name: Smoke test the CLI
+        run: docker run --rm bboy-pose
+      - name: Smoke test the pose model in the image
+        run: >-
+          docker run --rm bboy-pose python -c "import numpy as np;
+          from bboy_pose import pose;
+          lm = pose.create_landmarker(pose.ensure_model());
+          print(pose.detect_poses(np.zeros((64, 64, 3), np.uint8), lm))"
