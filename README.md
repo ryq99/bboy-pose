@@ -2,7 +2,7 @@
 
 *   **Status:** Draft, living document
 *   **Owner:** Ray (@ryq99)
-*   **Last updated:** 2026-12-31 (daily run)
+*   **Last updated:** 2027-01-01 (daily run)
 
 ## Quickstart
 
@@ -205,7 +205,7 @@ Priority: P0 now, P1 next, P2 later. Status: Open, In review, Done, Blocked.
 | Q2 | Question | Rotation counter and speed for power moves | P1 | Open | M3; needs F3, F4 |
 | Q8 | Question | Which body parts support the dancer at each moment (hands, head, shoulders, back, feet)? | P1 | Open | M3; needs F4; a shared signal for Q1, Q2 and Q3 |
 | F7 | Feature | Pose backend interface plus RTMPose adapter for benchmarking | P2 | Open | M2 |
-| I5 | Improvement | Update Dockerfile: supported Python and Debian base, no notebook as default command | P2 | Open | Buster is end of life |
+| I5 | Improvement | Update Dockerfile: supported Python and Debian base, no notebook as default command | P2 | In review | PR #6; CI now builds and smoke-tests the image |
 | I6 | Improvement | Bridge the landmark table to feature arrays (pivot to frames x 33 x D in pixels) | P0 | Open | Joins F1, F3 and F4; next once #2 to #5 merge |
 | Q3 | Question | Move category classifier | P2 | Open | M4; needs labels |
 | Q4 | Question | Execution cleanliness: extension and symmetry | P2 | Open | M4 |
